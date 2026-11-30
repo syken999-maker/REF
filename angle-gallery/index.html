@@ -154,6 +154,10 @@ function feedEl(a,p){
  el.appendChild(sl);return el}
 const lt=a=>a.posts.reduce((m,p)=>Math.max(m,p.ts||0),0);const pm=(a,p)=>!HD.has(IGL(p.c))&&!GD.has(IGL(p.c))&&(!Q||((a.u+' '+(a.fn||'')+' '+(p.cap||'')).toLowerCase().includes(Q)));const pp=a=>{let L=a.posts.filter(p=>pm(a,p));return SORT==='new'?L.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)):L};const xm=x=>!HD.has(ik(x))&&!GD.has(ik(x))&&(!Q||[x.t,x.ch,x.c,x.cap].filter(Boolean).join(' ').toLowerCase().includes(Q));const xs=L=>SORT==='new'?L.slice().sort((a,b)=>(b.pd||'').localeCompare(a.pd||'')):L;
 const PIX={};AR.forEach(a=>a.posts.forEach(p=>PIX[p.c]=[a,p]));const SVL=(NX.sv||[]).filter(c=>PIX[c]);const SVC=NX.svc||{};let fsc='all';
+const LZO=[];function lzReset(){LZO.forEach(o=>o.disconnect());LZO.length=0}
+function LZ(box,arr,mk,n){let i=0;const s=document.createElement('div');s.className='lzs';s.style.cssText='grid-column:1/-1;height:1px';
+ const more=()=>{const f=document.createDocumentFragment();const e=Math.min(arr.length,i+n);for(;i<e;i++)f.appendChild(mk(arr[i]));box.insertBefore(f,s);if(i>=arr.length){o.disconnect();s.remove()}};
+ const o=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))more()},{rootMargin:'1200px 0px'});box.appendChild(s);LZO.push(o);more();if(i<arr.length)o.observe(s)}
 function renderSV(g){
  const cs=$('#cats');cs.innerHTML='';CS='s';
  chip(cs,'모든 게시물','all',SVL.length,fsc,v=>{fsc=v;render()});
@@ -164,7 +168,7 @@ function renderSV(g){
  if(SORT==='new')L=L.slice().sort((x,y)=>(PIX[y][1].ts||0)-(PIX[x][1].ts||0));
  if(!L.length){g.innerHTML='<p class="emp">검색 결과가 없어요.</p>';return}
  const list=L.map(c=>{const [a,p]=PIX[c];const s=p.s.find(z=>z.k==='i')||p.s[0];return {p:'ig',c:'@'+a.u,u:'https://www.instagram.com/p/'+c+'/',i:s.f&&s.k==='i'?s.f:(s.p||s.f),t:'@'+a.u,sq:true,cap:p.cap}});
- const fr=document.createDocumentFragment();list.forEach(x=>fr.appendChild(tile(x,list)));g.appendChild(fr)}
+ LZ(g,list,x=>tile(x,list),48)}
 function renderIG(g){
  const gp=$('#grp');gp.innerHTML='';CS='g';
  const gcnt={};AR.forEach(a=>{const k=a.g||'기존 수집';gcnt[k]=(gcnt[k]||0)+a.posts.length});
@@ -191,17 +195,16 @@ function renderIG(g){
   sec.appendChild(sub);
   const gr=document.createElement('div');gr.className='wgrid';sec.appendChild(gr);
   const draw=()=>{sub.innerHTML='';CS='w';chip(sub,'전체','all',WH.length,fc,v=>{fc=v;draw()});for(const k of favFirst(Object.keys(WN),x=>x))chip(sub,WN[k],k,WH.filter(w=>w[0]===k).length,fc,v=>{fc=v;draw()});
-   gr.innerHTML='';const L=WH.filter(w=>fc==='all'||w[0]===fc).map(w=>({p:'wh',c:WN[w[0]],i:'wh/'+w[1],sq:true}));L.forEach(x=>gr.appendChild(tile(x,L)))};
+   gr.innerHTML='';const L=WH.filter(w=>fc==='all'||w[0]===fc).map(w=>({p:'wh',c:WN[w[0]],i:'wh/'+w[1],sq:true}));LZ(gr,L,x=>tile(x,L),40)};
   draw();return sec};
  const secA=a=>{
   const sec=document.createElement('section');sec.className='artist';
   sec.innerHTML='<h2><a href="https://www.instagram.com/'+esc(a.u)+'/" target="_blank" rel="noopener noreferrer">@'+esc(a.u)+'</a>'+(a.fn?'<small>'+esc(a.fn)+'</small>':'')+'<small>게시물 '+a.posts.length+'개</small><a class="prof" href="https://www.instagram.com/'+esc(a.u)+'/" target="_blank" rel="noopener noreferrer">프로필 열기 ↗</a></h2>';
-  pp(a).forEach(p=>sec.appendChild(feedEl(a,p)));return sec};
- if(fa==='all'){if(fg==='all')fr.appendChild(secWH());ARF.forEach(a=>fr.appendChild(secA(a)))}
- else if(fa==='workhard')fr.appendChild(secWH());
- else{const a=AR.find(z=>z.u===fa);if(a)fr.appendChild(secA(a))}
- g.appendChild(fr)}
-function render(){
+  const PL=pp(a);LZ(sec,PL,p=>feedEl(a,p),6);return sec};
+ if(fa==='all'){LZ(g,(fg==='all'?['__wh']:[]).concat(ARF),a=>a==='__wh'?secWH():secA(a),2)}
+ else if(fa==='workhard')g.appendChild(secWH());
+ else{const a=AR.find(z=>z.u===fa);if(a)g.appendChild(secA(a))}}
+function render(){lzReset();
  const g=$('#grid');g.innerHTML='';g.className='';
  const pl=$('#plat');pl.innerHTML='';if(fp!=='ig')$('#grp').innerHTML='';
  const igTiles=[];
@@ -228,11 +231,11 @@ function render(){
    const x=document.createElement('button');x.className='c';x.textContent='닫기';x.onclick=()=>box.remove();box.appendChild(x);document.body.appendChild(box)};tb.appendChild(pd);
   const ca=document.createElement('button');ca.className='c';ca.textContent='모두 다시 보이기';ca.onclick=()=>{HD.clear();hdSave();fp='all';render()};tb.appendChild(ca);cs.appendChild(tb);
   if(!all.length){g.innerHTML='<p class="emp">숨긴 항목이 없어요.</p>';return}
-  const fr=document.createDocumentFragment();all.forEach(x=>fr.appendChild(tile(x.wh?Object.assign({},x,{p:'wh'}):x,[])));g.appendChild(fr);return}
+  LZ(g,all,x=>tile(x.wh?Object.assign({},x,{p:'wh'}):x,[]),48);return}
  if(fp==='fav'){CS='x';const fm=new Map();favList.forEach(x=>fm.set(x.c,(fm.get(x.c)||0)+1));
   if(!favList.length){g.innerHTML='<p class="emp">아직 즐겨찾기가 없어요.<br>분류·작가 칩의 ☆를 눌러 추가하면 여기에 모아 보여줘요.</p>';return}
   chip(cs,'모든 즐겨찾기','all',favList.length,fc,v=>{fc=v;render()});[...fm.entries()].forEach(([c,n])=>chip(cs,c,c,n,fc,v=>{fc=v;render()}));cs.className='row scroll';
-  const fl=xs(favList.filter(x=>(fc==='all'||x.c===fc)&&xm(x))).map(x=>x.wh?Object.assign({},x,{p:'wh'}):x);const lb2=fl.filter(x=>x.p==='cap'||x.p==='wh');const ff=document.createDocumentFragment();fl.forEach(x=>ff.appendChild(tile(x,lb2)));g.appendChild(ff);return}
+  const fl=xs(favList.filter(x=>(fc==='all'||x.c===fc)&&xm(x))).map(x=>x.wh?Object.assign({},x,{p:'wh'}):x);const lb2=fl.filter(x=>x.p==='cap'||x.p==='wh');LZ(g,fl,x=>tile(x,lb2),48);return}
  let base=items.filter(x=>fp==='all'||x.p===fp);
  if(fp==='all')base=base.concat(igTiles.filter(x=>!x.wh));
  const cm=new Map();base.forEach(x=>cm.set(x.c,(cm.get(x.c)||0)+1));
@@ -243,8 +246,7 @@ function render(){
  const list=xs(base.filter(x=>(fc==='all'||x.c===fc)&&xm(x)));if(!list.length){g.innerHTML='<p class="emp">검색 결과가 없어요.</p>';return}
  const lbl=list.filter(x=>x.p==='cap');
  const fr=document.createDocumentFragment();
- list.forEach(x=>fr.appendChild(tile(x,lbl)));
- g.appendChild(fr)}
+ LZ(g,list,x=>tile(x,lbl),60)}
 fetch('https://api.github.com/repos/syken999-maker/REF/contents/angle-gallery/del?ref=main').then(r=>r.ok?r.json():[]).then(L=>Promise.all((Array.isArray(L)?L:[]).filter(f=>/\.txt$/.test(f.name)).map(f=>fetch(f.download_url).then(r=>r.ok?r.text():'').catch(()=>'')))).then(T=>{const n0=GD.size;T.join('\n').split('\n').map(s=>s.trim()).filter(Boolean).forEach(k=>GD.add(k));if(GD.size>n0)render()}).catch(()=>{});
 window.__render=render;window.__go=v=>{fp=v;fc='all';fa='all';render();window.scrollTo(0,0)};hdSave();render();
 }
