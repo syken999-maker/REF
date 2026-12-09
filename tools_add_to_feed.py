@@ -30,7 +30,7 @@ def oembed(url):
     return None
 
 base, cand_path, date = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
-CATS = {"뮤직비디오", "광고", "시네마틱 필름", "모션그래픽", "애니메이션", "패션필름", "FILM", "AI 패션필름"}
+CATS = {"뮤직비디오", "광고", "시네마틱 필름", "모션그래픽", "애니메이션", "패션필름", "FILM"}
 feed_path = base / "feed.json"
 feed = json.loads(feed_path.read_text(encoding="utf8")) if feed_path.exists() else []
 
