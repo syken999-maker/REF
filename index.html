@@ -1029,12 +1029,12 @@ var BAKED = [
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
 
-  var DEFAULT_CATS = ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션', 'FILM', 'FEED', '단편·영화', '브랜드 필름', '미분류'];
+  var DEFAULT_CATS = ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션', '패션필름', 'FILM', 'AI 패션필름', 'FEED', '단편·영화', '브랜드 필름', '미분류'];
   var SRC_ORDER = ['YOUTUBE', 'VIMEO', 'AI', '기타'];
-  var SRC_CATS = { YOUTUBE: ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션'], VIMEO: ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션', 'FEED'], AI: ['FILM'] };
+  var SRC_CATS = { YOUTUBE: ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션', '패션필름'], VIMEO: ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션', '패션필름', 'FEED'], AI: ['FILM', 'AI 패션필름'] };
   /* 왼쪽 분류용 묶음: FILM은 AI, 나머지는 올라온 사이트 기준 */
-  function groupOf(it) { return it.category === 'FILM' ? 'AI' : it.p.key === 'youtube' ? 'YOUTUBE' : it.p.key === 'vimeo' ? 'VIMEO' : '기타'; }
-  var FIND_CATS = ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션'];
+  function groupOf(it) { return it.category === 'FILM' || it.category === 'AI 패션필름' ? 'AI' : it.p.key === 'youtube' ? 'YOUTUBE' : it.p.key === 'vimeo' ? 'VIMEO' : '기타'; }
+  var FIND_CATS = ['뮤직비디오', '광고', '시네마틱 필름', '모션그래픽', '애니메이션', '패션필름'];
   var PLATFORM_ORDER = ['youtube', 'vimeo', 'tvcf', 'other'];
   var PLATFORM_LABEL = { youtube: 'YouTube', vimeo: 'Vimeo', tvcf: 'TVCF', other: '기타' };
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -1597,7 +1597,7 @@ var BAKED = [
 
 
   /* ---------- 사이트별 검색 링크 ---------- */
-  var SEARCH_Q = { '뮤직비디오': 'official music video 2026', '광고': 'commercial ad campaign film 2026', '시네마틱 필름': 'cinematic short film 2026', '모션그래픽': 'motion graphics title sequence 2026', '애니메이션': 'animated short film 2026', 'FILM': 'AI short film 2026' };
+  var SEARCH_Q = { '뮤직비디오': 'official music video 2026', '광고': 'commercial ad campaign film 2026', '시네마틱 필름': 'cinematic short film 2026', '모션그래픽': 'motion graphics title sequence 2026', '애니메이션': 'animated short film 2026', '패션필름': 'fashion film 2026', 'AI 패션필름': 'AI fashion film 2026', 'FILM': 'AI short film 2026' };
   function searchUrl(site, q) {
     var e = encodeURIComponent(q);
     return site === 'YOUTUBE' ? 'https://www.youtube.com/results?search_query=' + e + '&sp=CAI%253D' : 'https://vimeo.com/search?q=' + e;
@@ -1622,11 +1622,11 @@ var BAKED = [
     out.push({ name: 'INSTAGRAM', links: [
       { label: '뮤직비디오', url: ig('musicvideo') }, { label: '광고', url: ig('commercialfilm') },
       { label: '시네마틱 필름', url: ig('cinematicfilm') }, { label: '모션그래픽', url: ig('motiongraphics') },
-      { label: '애니메이션', url: ig('animationfilm') }, { label: 'FILM', url: ig('aifilm') }] });
+      { label: '애니메이션', url: ig('animationfilm') }, { label: '패션필름', url: ig('fashionfilm') }, { label: 'FILM', url: ig('aifilm') }] });
     out.push({ name: 'PINTEREST', links: [
       { label: '뮤직비디오', url: pin('music video still') }, { label: '광고', url: pin('commercial film still') },
       { label: '시네마틱 필름', url: pin('cinematic film still') }, { label: '모션그래픽', url: pin('motion graphics') },
-      { label: '애니메이션', url: pin('animation film') }, { label: 'FILM', url: pin('AI film') }] });
+      { label: '애니메이션', url: pin('animation film') }, { label: '패션필름', url: pin('fashion film') }, { label: 'FILM', url: pin('AI film') }] });
     return out;
   }
 
@@ -1862,14 +1862,16 @@ var BAKED = [
       '광고': { q: 'official commercial ad campaign film' },
       '시네마틱 필름': { q: 'cinematic short film' },
       '모션그래픽': { q: 'motion graphics title sequence' },
-      '애니메이션': { q: 'animated short film cinematic animation' }
+      '애니메이션': { q: 'animated short film cinematic animation' },
+      '패션필름': { q: 'fashion film campaign' }
     },
     kr: {
       '뮤직비디오': { q: '공식 뮤직비디오 MV', music: true },
       '광고': { q: '광고 캠페인 CF 영상' },
       '시네마틱 필름': { q: '단편영화 시네마틱' },
       '모션그래픽': { q: '모션그래픽 타이틀' },
-      '애니메이션': { q: '애니메이션 단편 시네마틱 애니메이션' }
+      '애니메이션': { q: '애니메이션 단편 시네마틱 애니메이션' },
+      '패션필름': { q: '패션필름 캠페인 영상' }
     }
   };
   var keys = lsGet(LS_KEYS, { yt: '', vimeo: '' });
